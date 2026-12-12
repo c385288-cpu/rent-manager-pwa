@@ -1,6 +1,6 @@
 {
-  "name": "房租管理助手",
-  "short_name": "房租管理",
+  "name": "房租收款統計表",
+  "short_name": "收款統計",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f2f2f7",
