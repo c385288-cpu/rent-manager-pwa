@@ -1,16 +1,15 @@
 {
-  "id": "./",
-  "name": "租寓｜租務管理",
-  "short_name": "租寓",
-  "description": "簡單管理房源、租金帳單與備份資料。",
-  "lang": "zh-Hant",
-  "start_url": "./",
-  "scope": "./",
+  "name": "房租管理助手",
+  "short_name": "房租管理",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f7f8f4",
-  "theme_color": "#102b25",
+  "background_color": "#f2f2f7",
+  "theme_color": "#007aff",
   "icons": [
-    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
