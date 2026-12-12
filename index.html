@@ -78,3 +78,683 @@
                 <th class="py-2.5 px-3 text-right">實收金額</th>
                 <th class="py-2.5 px-3 text-right">超額收入</th>
                 <th class="py-2.5 px-3">入賬日期</th>
+                <th class="py-2.5 px-3">狀態</th>
+                <th class="py-2.5 px-3">備註</th>
+                <th class="py-2.5 px-3 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：依地址合併總表 -->
+    <section id="tab-summary" class="hidden space-y-3">
+      <div class="bg-blue-50 text-blue-800 text-xs rounded-2xl p-3">
+        系統會自動依「地址」合併相同門牌底下各房號的實收金額小記。點選表格右側「編輯路段／備註」可自訂路段與總表備註。
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
+          <span class="font-bold text-sm">依地址合併總表</span>
+          <span id="summary-table-count" class="text-xs text-gray-400">0 筆</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm min-w-[680px]">
+            <thead class="bg-gray-50 text-gray-500 text-xs border-b border-gray-100">
+              <tr>
+                <th class="py-2.5 px-3">地址</th>
+                <th class="py-2.5 px-3">路段</th>
+                <th class="py-2.5 px-3">包含房號</th>
+                <th class="py-2.5 px-3 text-right">實收金額小記</th>
+                <th class="py-2.5 px-3">備註</th>
+                <th class="py-2.5 px-3 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：匯入表格統計、CSV 匯出與 JSON 備份 -->
+    <section id="tab-tools" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="font-bold text-base">匯入表格統計（支援 CSV）</div>
+        <p class="text-xs text-gray-500 leading-relaxed">
+          可匯入先前匯出的「收款明細 CSV」，或包含 <code class="bg-gray-100 px-1 rounded">地址</code>、<code class="bg-gray-100 px-1 rounded">房號</code>、<code class="bg-gray-100 px-1 rounded">繳租日</code>、<code class="bg-gray-100 px-1 rounded">實收金額</code>、<code class="bg-gray-100 px-1 rounded">超額收入</code>、<code class="bg-gray-100 px-1 rounded">入賬日期</code>、<code class="bg-gray-100 px-1 rounded">狀態</code>／<code class="bg-gray-100 px-1 rounded">備註</code> 欄位的 CSV 檔，匯入後會自動加入明細並重算地址合併總表。
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <label class="bg-indigo-600 active:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm cursor-pointer">
+            ＋ 匯入 CSV 表格統計
+            <input type="file" accept=".csv,text/csv" onchange="importCSV(event)" class="hidden" />
+          </label>
+          <button onclick="downloadSampleCSV()" class="bg-gray-100 active:bg-gray-200 text-gray-800 font-medium py-2.5 px-4 rounded-xl text-sm">
+            下載範例 CSV 檔
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="font-bold text-base">CSV 試算表匯出</div>
+        <p class="text-xs text-gray-500">匯出皆包含 UTF-8 BOM，可直接用 Excel 或 Numbers 開啟。</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportRecordsCSV()" class="bg-emerald-600 active:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm">
+            匯出收款明細 CSV
+          </button>
+          <button onclick="exportSummaryCSV()" class="bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm">
+            匯出地址合併總表 CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="font-bold text-base">JSON 備份與還原</div>
+        <p class="text-xs text-gray-500">資料存於本機瀏覽器，建議定期匯出 JSON 存至 iCloud 雲碟或檔案 App。</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportJSON()" class="bg-gray-100 active:bg-gray-200 text-gray-800 font-semibold py-3 rounded-xl text-sm">
+            匯出 JSON 備份
+          </button>
+          <label class="bg-gray-100 active:bg-gray-200 text-gray-800 font-semibold py-3 rounded-xl text-sm text-center cursor-pointer">
+            匯入還原
+            <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部導覽列 -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-200 safe-bottom z-20">
+    <div class="max-w-5xl mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('records')" id="nav-records" class="flex flex-col items-center justify-center text-blue-600">
+        <span class="text-lg">📝</span>
+        <span class="text-xs font-medium mt-0.5">收款明細</span>
+      </button>
+      <button onclick="switchTab('summary')" id="nav-summary" class="flex flex-col items-center justify-center text-gray-400">
+        <span class="text-lg">🏘️</span>
+        <span class="text-xs font-medium mt-0.5">地址總表</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="flex flex-col items-center justify-center text-gray-400">
+        <span class="text-lg">📤</span>
+        <span class="text-xs font-medium mt-0.5">匯入／匯出</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 新增／編輯收款紀錄 Modal -->
+  <div id="record-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 id="record-modal-title" class="text-lg font-bold">新增收款紀錄</h2>
+        <button onclick="closeModal('record-modal')" class="text-gray-400 text-xl px-2">✕</button>
+      </div>
+      <input type="hidden" id="rec-id" />
+
+      <div class="space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-gray-500 mb-1">地址 *</label>
+            <input id="rec-address" type="text" placeholder="例如：桃園市中壢區中北路二段100號" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">房號 *</label>
+            <input id="rec-room" type="text" placeholder="例如：3A室 或 301" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">繳租日</label>
+            <input id="rec-rent-date" type="date" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">入賬日期</label>
+            <input id="rec-post-date" type="date" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">實收金額 *</label>
+            <input id="rec-actual" type="number" step="1" placeholder="0" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">超額收入</label>
+            <input id="rec-excess" type="number" step="1" placeholder="0" value="0" class="w-full border border-gray-200 rounded-xl p-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">狀態</label>
+          <select id="rec-status" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">
+            <option value="已入帳">已入帳</option>
+            <option value="待確認">待確認</option>
+            <option value="部分繳款">部分繳款</option>
+            <option value="逾期未繳">逾期未繳</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">備註</label>
+          <input id="rec-note" type="text" placeholder="例如：含電費 300 元、多匯 500 抵下月" class="w-full border border-gray-200 rounded-xl p-2.5" />
+        </div>
+      </div>
+
+      <button onclick="saveRecord()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 rounded-xl">
+        儲存紀錄
+      </button>
+    </div>
+  </div>
+
+  <!-- 編輯地址合併總表（路段／備註）Modal -->
+  <div id="summary-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-bold">編輯地址總表資訊</h2>
+        <button onclick="closeModal('summary-modal')" class="text-gray-400 text-xl px-2">✕</button>
+      </div>
+      <div id="sum-edit-address" class="text-xs text-gray-500 bg-gray-50 p-2.5 rounded-xl break-all"></div>
+      <input type="hidden" id="sum-edit-key" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">路段</label>
+          <input id="sum-edit-road" type="text" placeholder="例如：中北路二段" class="w-full border border-gray-200 rounded-xl p-2.5" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">備註</label>
+          <input id="sum-edit-note" type="text" placeholder="總表備註..." class="w-full border border-gray-200 rounded-xl p-2.5" />
+        </div>
+      </div>
+      <button onclick="saveSummaryMeta()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 rounded-xl">
+        儲存總表設定
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rent_collection_pwa_v2';
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      records: [],
+      addressMeta: {}
+    };
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAll();
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.round(Number(n || 0)).toLocaleString('zh-TW');
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function inferRoad(address) {
+      const clean = (address || '').trim();
+      const match = clean.match(/([^\s市區鄉鎮]+?(?:路|街|大道|段|巷|弄)(?:[一二三四五六七八九十\d]+段)?)/);
+      return match ? match[1] : clean;
+    }
+
+    function ensureAddressMeta(address) {
+      const addr = (address || '').trim();
+      if (!addr) return;
+      if (!db.addressMeta[addr]) {
+        db.addressMeta[addr] = { road: inferRoad(addr), note: '' };
+      } else if (!db.addressMeta[addr].road) {
+        db.addressMeta[addr].road = inferRoad(addr);
+      }
+    }
+
+    function switchTab(tab) {
+      ['records', 'summary', 'tools'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle('text-blue-600', t === tab);
+        nav.classList.toggle('text-gray-400', t !== tab);
+      });
+      const titles = {
+        records: '收款統計表',
+        summary: '地址合併總表',
+        tools: '匯入統計、CSV 與備份'
+      };
+      document.getElementById('page-title').textContent = titles[tab];
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openAddModal() {
+      document.getElementById('record-modal-title').textContent = '新增收款紀錄';
+      document.getElementById('rec-id').value = '';
+      document.getElementById('rec-address').value = '';
+      document.getElementById('rec-room').value = '';
+      document.getElementById('rec-rent-date').value = todayStr();
+      document.getElementById('rec-post-date').value = todayStr();
+      document.getElementById('rec-actual').value = '';
+      document.getElementById('rec-excess').value = '0';
+      document.getElementById('rec-status').value = '已入帳';
+      document.getElementById('rec-note').value = '';
+      openModal('record-modal');
+    }
+
+    function openEditRecord(id) {
+      const r = db.records.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('record-modal-title').textContent = '編輯收款紀錄';
+      document.getElementById('rec-id').value = r.id;
+      document.getElementById('rec-address').value = r.address || '';
+      document.getElementById('rec-room').value = r.room || '';
+      document.getElementById('rec-rent-date').value = r.rentDate || '';
+      document.getElementById('rec-post-date').value = r.postDate || '';
+      document.getElementById('rec-actual').value = r.actualAmount;
+      document.getElementById('rec-excess').value = r.excessAmount;
+      document.getElementById('rec-status').value = r.status || '已入帳';
+      document.getElementById('rec-note').value = r.note || '';
+      openModal('record-modal');
+    }
+
+    function saveRecord() {
+      const address = document.getElementById('rec-address').value.trim();
+      const room = document.getElementById('rec-room').value.trim();
+      const actual = Number(document.getElementById('rec-actual').value);
+      if (!address) return alert('請輸入地址');
+      if (!room) return alert('請輸入房號');
+      if (Number.isNaN(actual)) return alert('請輸入有效的實收金額');
+
+      const id = document.getElementById('rec-id').value;
+      const payload = {
+        id: id || `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        address,
+        room,
+        rentDate: document.getElementById('rec-rent-date').value,
+        postDate: document.getElementById('rec-post-date').value,
+        actualAmount: actual,
+        excessAmount: Number(document.getElementById('rec-excess').value || 0),
+        status: document.getElementById('rec-status').value,
+        note: document.getElementById('rec-note').value.trim()
+      };
+
+      ensureAddressMeta(address);
+
+      if (id) {
+        const idx = db.records.findIndex(x => x.id === id);
+        if (idx !== -1) db.records[idx] = payload;
+      } else {
+        db.records.unshift(payload);
+      }
+
+      closeModal('record-modal');
+      persist();
+    }
+
+    function inlineStatusChange(id, newStatus) {
+      const r = db.records.find(x => x.id === id);
+      if (!r) return;
+      r.status = newStatus;
+      persist();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('確定要刪除這筆收款紀錄嗎？')) return;
+      db.records = db.records.filter(x => x.id !== id);
+      persist();
+    }
+
+    function getAddressSummary() {
+      const map = new Map();
+      db.records.forEach(r => {
+        const addr = (r.address || '').trim();
+        if (!addr) return;
+        if (!map.has(addr)) {
+          const meta = db.addressMeta[addr] || {};
+          map.set(addr, {
+            address: addr,
+            road: meta.road || inferRoad(addr),
+            rooms: new Set(),
+            subtotal: 0,
+            excessTotal: 0,
+            count: 0,
+            note: meta.note || ''
+          });
+        }
+        const item = map.get(addr);
+        if (r.room) item.rooms.add(r.room.trim());
+        item.subtotal += Number(r.actualAmount || 0);
+        item.excessTotal += Number(r.excessAmount || 0);
+        item.count += 1;
+      });
+      return Array.from(map.values()).map(item => ({
+        ...item,
+        roomsText: Array.from(item.rooms).join('、') || '-'
+      }));
+    }
+
+    function openEditSummary(address) {
+      const rows = getAddressSummary();
+      const target = rows.find(x => x.address === address);
+      document.getElementById('sum-edit-key').value = address;
+      document.getElementById('sum-edit-address').textContent = `地址：${address}`;
+      document.getElementById('sum-edit-road').value = target ? target.road : inferRoad(address);
+      document.getElementById('sum-edit-note').value = target ? target.note : '';
+      openModal('summary-modal');
+    }
+
+    function saveSummaryMeta() {
+      const addr = document.getElementById('sum-edit-key').value;
+      const road = document.getElementById('sum-edit-road').value.trim();
+      const note = document.getElementById('sum-edit-note').value.trim();
+      db.addressMeta[addr] = { road: road || inferRoad(addr), note };
+      closeModal('summary-modal');
+      persist();
+    }
+
+    function renderAll() {
+      const summaryRows = getAddressSummary();
+      const totalActual = db.records.reduce((s, r) => s + Number(r.actualAmount || 0), 0);
+      const totalExcess = db.records.reduce((s, r) => s + Number(r.excessAmount || 0), 0);
+
+      document.getElementById('sum-actual').textContent = fmtMoney(totalActual);
+      document.getElementById('sum-excess').textContent = fmtMoney(totalExcess);
+      document.getElementById('sum-counts').textContent = `${db.records.length} 筆 / ${summaryRows.length} 址`;
+
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('status-filter').value;
+      const statuses = ['已入帳', '待確認', '部分繳款', '逾期未繳'];
+
+      const filtered = db.records.filter(r => {
+        const matchStatus = stFilter === 'all' || r.status === stFilter;
+        const matchQuery = !q ||
+          (r.address || '').toLowerCase().includes(q) ||
+          (r.room || '').toLowerCase().includes(q) ||
+          (r.status || '').toLowerCase().includes(q) ||
+          (r.note || '').toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      document.getElementById('records-table-count').textContent = `${filtered.length} 筆`;
+      const recTbody = document.getElementById('records-tbody');
+      recTbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="9" class="py-8 text-center text-gray-400">尚無收款紀錄，點右上角「＋ 新增收款」或至「匯入／匯出」匯入 CSV</td></tr>`
+        : filtered.map(r => `
+          <tr class="hover:bg-gray-50/70">
+            <td class="py-2.5 px-3 font-medium">${escapeHtml(r.address)}</td>
+            <td class="py-2.5 px-3 font-semibold text-blue-700">${escapeHtml(r.room || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.rentDate || '-')}</td>
+            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${fmtMoney(r.actualAmount)}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-600 font-semibold whitespace-nowrap">${fmtMoney(r.excessAmount)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.postDate || '-')}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="inlineStatusChange('${r.id}', this.value)" class="border border-gray-200 rounded-lg px-2 py-1 text-xs bg-white font-medium">
+                ${statuses.map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 px-3 text-gray-600 max-w-[200px] truncate" title="${escapeHtml(r.note || '')}">${escapeHtml(r.note || '-')}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button onclick="openEditRecord('${r.id}')" class="text-blue-600 font-semibold mr-2">編輯</button>
+              <button onclick="deleteRecord('${r.id}')" class="text-red-500 font-semibold">刪除</button>
+            </td>
+          </tr>
+        `).join('');
+
+      document.getElementById('summary-table-count').textContent = `${summaryRows.length} 筆`;
+      const sumTbody = document.getElementById('summary-tbody');
+      sumTbody.innerHTML = summaryRows.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-gray-400">新增收款紀錄或匯入表格後，這裡會自動依地址合併總表</td></tr>`
+        : summaryRows.map(s => `
+          <tr class="hover:bg-gray-50/70">
+            <td class="py-2.5 px-3 font-medium">${escapeHtml(s.address)}</td>
+            <td class="py-2.5 px-3 text-blue-700 font-semibold">${escapeHtml(s.road || '-')}</td>
+            <td class="py-2.5 px-3 text-gray-600">${escapeHtml(s.roomsText)}</td>
+            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${fmtMoney(s.subtotal)}</td>
+            <td class="py-2.5 px-3 text-gray-600">${escapeHtml(s.note || '-')}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button onclick='openEditSummary(${JSON.stringify(s.address)})' class="text-blue-600 font-semibold">編輯路段／備註</button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 解析 CSV（支援引號與逗號）
+    function parseCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(c => c !== ''));
+    }
+
+    function parseNumberLoose(val) {
+      const cleaned = String(val || '').replace(/[^\d.-]/g, '');
+      const num = Number(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const rows = parseCSV(reader.result);
+          if (rows.length < 2) {
+            alert('CSV 檔案沒有資料列');
+            return;
+          }
+
+          const headers = rows[0].map(h => h.replace(/\s+/g, ''));
+          const findCol = (names) => headers.findIndex(h => names.some(n => h.includes(n)));
+
+          const idxAddress = findCol(['地址']);
+          const idxRoom = findCol(['房號', '室']);
+          const idxRentDate = findCol(['繳租日', '繳租日期']);
+          const idxActual = findCol(['實收金額', '實收']);
+          const idxExcess = findCol(['超額收入', '超額']);
+          const idxPostDate = findCol(['入賬日期', '入帳日期', '入賬日', '入帳日']);
+          const idxStatus = findCol(['狀態']);
+          const idxNote = findCol(['備註']);
+          const idxStatusNote = findCol(['狀態/備註', '狀態／備註']);
+
+          if (idxAddress === -1 || idxActual === -1) {
+            alert('CSV 至少需要包含「地址」與「實收金額」欄位');
+            return;
+          }
+
+          let importedCount = 0;
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const address = idxAddress >= 0 ? (cols[idxAddress] || '').trim() : '';
+            if (!address) continue;
+
+            const room = idxRoom >= 0 ? (cols[idxRoom] || '').trim() : '未填房號';
+            const rentDate = idxRentDate >= 0 ? (cols[idxRentDate] || '').trim() : '';
+            const actualAmount = idxActual >= 0 ? parseNumberLoose(cols[idxActual]) : 0;
+            const excessAmount = idxExcess >= 0 ? parseNumberLoose(cols[idxExcess]) : 0;
+            const postDate = idxPostDate >= 0 ? (cols[idxPostDate] || '').trim() : '';
+
+            let status = idxStatus >= 0 ? (cols[idxStatus] || '').trim() : '';
+            let note = idxNote >= 0 ? (cols[idxNote] || '').trim() : '';
+
+            if (!status && !note && idxStatusNote >= 0) {
+              const combined = (cols[idxStatusNote] || '').trim();
+              const parts = combined.split('｜');
+              status = (parts[0] || '已入帳').trim();
+              note = parts.slice(1).join('｜').trim();
+            }
+            if (!status) status = '已入帳';
+
+            db.records.unshift({
+              id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+              address,
+              room: room || '未填房號',
+              rentDate,
+              postDate,
+              actualAmount,
+              excessAmount,
+              status,
+              note
+            });
+            ensureAddressMeta(address);
+            importedCount++;
+          }
+
+          persist();
+          alert(`已匯入 ${importedCount} 筆收款資料並更新統計表格！`);
+        } catch {
+          alert('CSV 解析失敗，請確認檔案格式');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      event.target.value = '';
+    }
+
+    function downloadSampleCSV() {
+      const headers = ['地址', '房號', '繳租日', '實收金額', '超額收入', '入賬日期', '狀態', '備註'];
+      const sampleRows = [
+        ['桃園市中壢區中北路二段100號', '3A室', '2026-12-05', '10000', '0', '2026-12-05', '已入帳', '準時匯款'],
+        ['桃園市中壢區中北路二段100號', '3B室', '2026-12-06', '9500', '500', '2026-12-06', '已入帳', '多匯500抵下月電費']
+      ];
+      const csv = '\uFEFF' + [headers, ...sampleRows].map(r => r.map(csvCell).join(',')).join('\n');
+      downloadFile(csv, '房租收款匯入範例.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportRecordsCSV() {
+      const headers = ['地址', '房號', '繳租日', '實收金額', '超額收入', '入賬日期', '狀態', '備註'];
+      const rows = db.records.map(r => [
+        csvCell(r.address),
+        csvCell(r.room),
+        csvCell(r.rentDate),
+        csvCell(r.actualAmount),
+        csvCell(r.excessAmount),
+        csvCell(r.postDate),
+        csvCell(r.status),
+        csvCell(r.note)
+      ].join(','));
+      const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+      downloadFile(csv, `房租收款明細_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function exportSummaryCSV() {
+      const summaryRows = getAddressSummary();
+      const headers = ['地址', '路段', '包含房號', '實收金額小記', '備註'];
+      const rows = summaryRows.map(s => [
+        csvCell(s.address),
+        csvCell(s.road),
+        csvCell(s.roomsText),
+        csvCell(s.subtotal),
+        csvCell(s.note)
+      ].join(','));
+      const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+      downloadFile(csv, `房租地址合併總表_${todayStr()}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+      const json = JSON.stringify(db, null, 2);
+      downloadFile(json, `房租收款備份_${todayStr()}.json`, 'application/json');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.records)) {
+            db = {
+              records: parsed.records.map(r => ({
+                ...r,
+                room: r.room || '未填房號'
+              })),
+              addressMeta: parsed.addressMeta || {}
+            };
+            persist();
+            alert('JSON 備份還原成功！');
+          } else {
+            alert('檔案內容缺少 records 欄位，無法還原');
+          }
+        } catch {
+          alert('JSON 格式不正確');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    renderAll();
+  </script>
+</body>
+</html>
