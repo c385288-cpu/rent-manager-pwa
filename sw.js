@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rent-collection-pwa-v1';
+const CACHE_NAME = 'rent-collection-pwa-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
