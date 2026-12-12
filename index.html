@@ -1,57 +1,428 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102b25">
-  <meta name="description" content="簡單管理房源、租金帳單與備份資料。">
-  <title>租寓｜租務管理</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="房租管理" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <title>房租管理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root{color-scheme:light;--ink:#172923;--muted:#75827c;--line:#e7ece8;--green:#246b50;--mint:#eaf4ed;--cream:#f7f8f4;--orange:#d98a50;--shadow:0 12px 32px #18352b0b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);padding-bottom:88px}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;padding:28px 30px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:23px}.brand h1{font-size:19px;margin:0}.brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}.today{font-size:13px;color:var(--muted)}.page-title{display:flex;align-items:end;justify-content:space-between;margin:0 0 20px}.page-title h2{font-size:27px;margin:0 0 6px;letter-spacing:-.04em}.page-title p{margin:0;color:var(--muted);font-size:14px}.primary,.secondary,.icon-button{border:0;border-radius:12px;padding:11px 16px}.primary{background:var(--green);color:white;font-weight:650}.primary:hover{background:#1b563f}.secondary{background:var(--mint);color:var(--green);font-weight:600}.icon-button{background:white;border:1px solid var(--line);padding:9px 12px;color:var(--ink)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}.stat-label{font-size:13px;color:var(--muted)}.stat-value{font-size:25px;font-weight:700;margin:11px 0 6px;letter-spacing:-.03em}.stat-note{font-size:12px;color:var(--green)}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.section-head h3{margin:0;font-size:16px}.text-button{background:none;border:0;color:var(--green);font-size:13px;font-weight:600}.property-row,.bill-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f2ef}.property-row:first-of-type,.bill-row:first-of-type{border-top:0}.property-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--mint);font-size:20px}.row-main{flex:1;min-width:0}.row-main strong{display:block;font-size:14px}.row-main small{display:block;margin-top:4px;color:var(--muted);font-size:12px}.amount{font-weight:650;font-size:14px}.badge{display:inline-flex;align-items:center;border-radius:99px;background:#eef5e9;color:#538044;padding:5px 9px;font-size:11px}.badge.pending{background:#fff3e7;color:#b56e32}.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}.page{display:none}.page.active{display:block}.toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:10px}.list-card{padding:4px 20px}.bill-row{padding:16px 0}.setting-card{margin-bottom:14px}.setting-card h3{margin:0 0 8px;font-size:16px}.setting-card p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px}.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 10px max(9px,env(safe-area-inset-bottom))}.tabbar{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr)}.tab{border:0;background:none;color:#84918a;display:grid;justify-items:center;gap:4px;padding:5px;font-size:11px}.tab span:first-child{font-size:19px}.tab.active{color:var(--green);font-weight:650}dialog{border:0;border-radius:20px;width:min(440px,calc(100% - 28px));padding:24px;box-shadow:0 24px 80px #102b2540}dialog::backdrop{background:#102b2566;backdrop-filter:blur(3px)}dialog h3{margin:0 0 18px}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:white;color:var(--ink)}.dialog-actions{display:flex;justify-content:end;gap:8px;margin-top:20px}.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#17372c;color:white;border-radius:12px;padding:11px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}@media(max-width:720px){.app{padding:20px 16px}.topbar{margin-bottom:24px}.today{display:none}.stats{grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:16px}.stat-value{font-size:22px}.grid{grid-template-columns:1fr}.page-title h2{font-size:24px}.page-title p{font-size:12px}.primary{padding:10px 12px;font-size:13px}}@media(min-width:1000px){body{padding-bottom:30px}.tabs{position:static;background:transparent;border:0;padding:0 20px 20px}.tabbar{max-width:520px;background:white;border:1px solid var(--line);border-radius:16px;padding:5px}.tab{padding:9px}}
+    body {
+      background-color: #f2f2f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   </style>
 </head>
-<body>
-  <main class="app">
-    <header class="topbar"><div class="brand"><div class="brand-mark">⌂</div><div><h1>租寓</h1><p>讓租務管理，簡單一點</p></div></div><div class="today" id="today"></div></header>
-    <section class="page active" id="overview">
-      <div class="page-title"><div><h2>租務總覽</h2><p>房產狀況一目了然，今天也從容管理。</p></div><button class="primary" data-add="property">＋ 新增房源</button></div>
-      <div class="stats"><article class="card"><div class="stat-label">管理房源</div><div class="stat-value" id="stat-properties">0 間</div><div class="stat-note">持有中的租賃單位</div></article><article class="card"><div class="stat-label">本月租金收入</div><div class="stat-value" id="stat-income">$0</div><div class="stat-note">已收款項</div></article><article class="card"><div class="stat-label">待收租金</div><div class="stat-value" id="stat-pending">$0</div><div class="stat-note">記得追蹤收款進度</div></article><article class="card"><div class="stat-label">本月收款率</div><div class="stat-value" id="stat-rate">—</div><div class="stat-note">以本月帳單計算</div></article></div>
-      <div class="grid"><article class="card"><div class="section-head"><h3>房源概況</h3><button class="text-button" data-nav="properties">查看全部 →</button></div><div id="overview-properties"></div></article><article class="card"><div class="section-head"><h3>近期帳單</h3><button class="text-button" data-nav="bills">查看全部 →</button></div><div id="overview-bills"></div></article></div>
+<body class="text-gray-900">
+
+  <!-- 頂部標題列 -->
+  <header class="sticky top-0 z-20 bg-[#f2f2f7]/90 backdrop-blur-md border-b border-gray-200 px-4 pt-4 pb-3 flex justify-between items-center">
+    <h1 id="page-title" class="text-2xl font-bold tracking-tight">收租總覽</h1>
+    <button id="header-action-btn" onclick="openModal('unit-modal')" class="hidden text-blue-600 font-semibold text-base">＋新增房間</button>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-md mx-auto p-4 space-y-4">
+
+    <!-- 1. 總覽分頁 -->
+    <section id="tab-dashboard" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-sm font-medium text-gray-500">本月收租進度</span>
+          <span id="current-month-badge" class="text-xs font-semibold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+          <div class="bg-gray-50 rounded-xl p-2.5">
+            <div class="text-xs text-gray-500">應收總額</div>
+            <div id="stat-expected" class="text-base font-bold mt-1">$0</div>
+          </div>
+          <div class="bg-green-50 rounded-xl p-2.5">
+            <div class="text-xs text-green-700">已收金額</div>
+            <div id="stat-collected" class="text-base font-bold text-green-600 mt-1">$0</div>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-2.5">
+            <div class="text-xs text-orange-700">待收餘額</div>
+            <div id="stat-remaining" class="text-base font-bold text-orange-600 mt-1">$0</div>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+          <div id="progress-bar" class="bg-green-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl divide-y divide-gray-100 shadow-sm">
+        <div class="p-4 flex justify-between items-center">
+          <span class="text-gray-600">總房間數</span>
+          <span id="stat-total-units" class="font-semibold">0 間</span>
+        </div>
+        <div class="p-4 flex justify-between items-center">
+          <span class="text-gray-600">已出租房間</span>
+          <span id="stat-occupied-units" class="font-semibold">0 間</span>
+        </div>
+        <div class="p-4 flex justify-between items-center">
+          <span class="text-gray-600">本月未繳帳單</span>
+          <span id="stat-unpaid-count" class="font-semibold text-red-600">0 筆</span>
+        </div>
+      </div>
+
+      <button onclick="generateMonthlyInvoices()" class="w-full bg-blue-600 active:bg-blue-700 text-white font-semibold py-3.5 rounded-2xl shadow-sm">
+        ＋ 一鍵產生本月應收帳單
+      </button>
+
+      <!-- 資料備份區 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="text-sm font-semibold text-gray-700">本機資料備份（建議每月匯出留存）</div>
+        <div class="flex gap-2">
+          <button onclick="exportBackup()" class="flex-1 bg-gray-100 active:bg-gray-200 text-gray-800 text-sm font-medium py-2.5 rounded-xl">匯出 JSON 備份</button>
+          <label class="flex-1 bg-gray-100 active:bg-gray-200 text-gray-800 text-sm font-medium py-2.5 rounded-xl text-center cursor-pointer">
+            匯入還原
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
     </section>
-    <section class="page" id="properties"><div class="page-title"><div><h2>我的房源</h2><p>管理物件、租客與每月租金。</p></div><button class="primary" data-add="property">＋ 新增房源</button></div><div class="card list-card" id="property-list"></div></section>
-    <section class="page" id="bills"><div class="page-title"><div><h2>租金帳單</h2><p>追蹤每月租金的收款狀態。</p></div><button class="primary" data-add="bill">＋ 新增帳單</button></div><div class="toolbar"><span class="today">點選待收帳單可標記為已收</span><button class="secondary" id="new-month">建立本月帳單</button></div><div class="card list-card" id="bill-list"></div></section>
-    <section class="page" id="settings"><div class="page-title"><div><h2>設定與備份</h2><p>你的資料儲存在這台裝置，可隨時匯出備份。</p></div></div><article class="card setting-card"><h3>資料備份</h3><p>匯出房源與帳單資料為 JSON 檔，妥善保存於安全的位置。</p><button class="primary" id="export-data">匯出資料備份</button> <label class="secondary" style="display:inline-block;cursor:pointer"><input id="import-data" type="file" accept="application/json,.json" hidden>匯入備份</label></article><article class="card setting-card"><h3>資料與隱私</h3><p>所有資料只保存在目前瀏覽器的本機儲存空間。清除瀏覽器資料會一併移除尚未備份的租務記錄。</p><button class="icon-button" id="clear-data">清除本機資料</button></article><article class="card setting-card"><h3>安裝 App</h3><p>在 iPhone Safari 點選「分享」→「加入主畫面」，即可像 App 一樣開啟租寓。</p></article></section>
+
+    <!-- 2. 房源分頁 -->
+    <section id="tab-properties" class="hidden space-y-3">
+      <div id="units-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 3. 帳單分頁 -->
+    <section id="tab-invoices" class="hidden space-y-3">
+      <div class="flex bg-gray-200/80 p-1 rounded-xl text-sm font-medium">
+        <button onclick="setInvoiceFilter('all')" id="filter-all" class="flex-1 py-1.5 rounded-lg bg-white shadow-sm">全部</button>
+        <button onclick="setInvoiceFilter('unpaid')" id="filter-unpaid" class="flex-1 py-1.5 rounded-lg text-gray-600">未繳</button>
+        <button onclick="setInvoiceFilter('paid')" id="filter-paid" class="flex-1 py-1.5 rounded-lg text-gray-600">已繳</button>
+      </div>
+      <div id="invoices-list" class="space-y-3"></div>
+    </section>
+
   </main>
-  <nav class="tabs" aria-label="主要導覽"><div class="tabbar"><button class="tab active" data-nav="overview"><span>▦</span><span>總覽</span></button><button class="tab" data-nav="properties"><span>⌂</span><span>房源</span></button><button class="tab" data-nav="bills"><span>▤</span><span>帳單</span></button><button class="tab" data-nav="settings"><span>⚙</span><span>設定</span></button></div></nav>
-  <dialog id="modal"><form id="entry-form"><h3 id="modal-title">新增資料</h3><div id="fields"></div><div class="dialog-actions"><button type="button" class="icon-button" id="cancel-modal">取消</button><button class="primary" type="submit">儲存</button></div></form></dialog><div class="toast" id="toast" role="status"></div>
+
+  <!-- 底部 Tab 導覽列 -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-200 safe-bottom z-20">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center text-blue-600">
+        <span class="text-lg">📊</span>
+        <span class="text-xs font-medium mt-0.5">總覽</span>
+      </button>
+      <button onclick="switchTab('properties')" id="nav-properties" class="flex flex-col items-center justify-center text-gray-400">
+        <span class="text-lg">🏢</span>
+        <span class="text-xs font-medium mt-0.5">房源</span>
+      </button>
+      <button onclick="switchTab('invoices')" id="nav-invoices" class="flex flex-col items-center justify-center text-gray-400">
+        <span class="text-lg">🧾</span>
+        <span class="text-xs font-medium mt-0.5">帳單</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 新增房間彈窗 -->
+  <div id="unit-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-bold">新增房間</h2>
+        <button onclick="closeModal('unit-modal')" class="text-gray-400 text-xl">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <input id="input-unit-name" type="text" placeholder="物件與房號（例如：A棟 301）" class="w-full border border-gray-200 rounded-xl p-3" />
+        <input id="input-tenant-name" type="text" placeholder="租客姓名" class="w-full border border-gray-200 rounded-xl p-3" />
+        <input id="input-tenant-phone" type="tel" placeholder="租客電話" class="w-full border border-gray-200 rounded-xl p-3" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="input-rent" type="number" placeholder="每月租金（如 10000）" class="w-full border border-gray-200 rounded-xl p-3" />
+          <input id="input-rate" type="number" step="0.1" placeholder="每度電費（如 5）" value="5" class="w-full border border-gray-200 rounded-xl p-3" />
+        </div>
+        <input id="input-meter" type="number" step="0.1" placeholder="目前電表度數（起度）" value="0" class="w-full border border-gray-200 rounded-xl p-3" />
+      </div>
+      <button onclick="saveUnit()" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-xl">儲存房間</button>
+    </div>
+  </div>
+
+  <!-- 抄表與收款彈窗 -->
+  <div id="invoice-modal" class="hidden fixed inset-0 bg-black/40 z-30 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 id="invoice-modal-title" class="text-lg font-bold">抄表與收款</h2>
+        <button onclick="closeModal('invoice-modal')" class="text-gray-400 text-xl">✕</button>
+      </div>
+      <input type="hidden" id="edit-invoice-id" />
+      <div class="space-y-3 text-sm">
+        <div id="invoice-meter-hint" class="text-xs text-gray-500 bg-gray-50 p-2.5 rounded-xl"></div>
+        <div>
+          <label class="text-xs text-gray-500">本期電表度數（迄度）</label>
+          <input id="edit-curr-reading" type="number" step="0.1" class="w-full border border-gray-200 rounded-xl p-3 mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-500">實收金額</label>
+          <input id="edit-paid-amount" type="number" class="w-full border border-gray-200 rounded-xl p-3 mt-1" />
+        </div>
+        <label class="flex items-center gap-2 pt-1">
+          <input id="edit-is-paid" type="checkbox" class="w-4 h-4 accent-blue-600" />
+          <span>標記為已繳清（若未填金額將自動帶入全額）</span>
+        </label>
+      </div>
+      <button onclick="saveInvoiceEdit()" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-xl">儲存帳單</button>
+    </div>
+  </div>
+
   <script>
-    const KEY='rent-manager-pwa-v1';
-    const defaults={properties:[],bills:[]};
-    let data=loadData();
-    function loadData(){try{const saved=JSON.parse(localStorage.getItem(KEY));return saved&&Array.isArray(saved.properties)&&Array.isArray(saved.bills)?saved:structuredClone(defaults)}catch(error){console.error('無法讀取本機資料',error);return structuredClone(defaults)}}
-    function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-    const money=n=>new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(Number(n)||0);
-    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const monthNow=()=>new Date().toISOString().slice(0,7);
-    function render(){const month=monthNow(),bills=data.bills.filter(b=>b.month===month),paid=bills.filter(b=>b.paid).reduce((a,b)=>a+Number(b.amount),0),pending=bills.filter(b=>!b.paid).reduce((a,b)=>a+Number(b.amount),0);document.querySelector('#stat-properties').textContent=`${data.properties.length} 間`;document.querySelector('#stat-income').textContent=money(paid);document.querySelector('#stat-pending').textContent=money(pending);document.querySelector('#stat-rate').textContent=bills.length?`${Math.round(bills.filter(b=>b.paid).length/bills.length*100)}%`:'—';
-      const pRows=data.properties.slice(0,4).map(p=>propertyRow(p)).join('')||'<div class="empty">尚未新增房源，點選右上方開始建立。</div>';document.querySelector('#overview-properties').innerHTML=pRows;document.querySelector('#property-list').innerHTML=data.properties.map(p=>propertyRow(p,true)).join('')||'<div class="empty">目前沒有房源資料</div>';
-      const latest=[...data.bills].sort((a,b)=>b.month.localeCompare(a.month)).slice(0,4);document.querySelector('#overview-bills').innerHTML=latest.map(b=>billRow(b)).join('')||'<div class="empty">還沒有帳單記錄</div>';document.querySelector('#bill-list').innerHTML=[...data.bills].sort((a,b)=>b.month.localeCompare(a.month)).map(b=>billRow(b,true)).join('')||'<div class="empty">尚無帳單，建立本月帳單或新增一筆。</div>'}
-    function propertyRow(p,full=false){return `<div class="property-row"><div class="property-icon">⌂</div><div class="row-main"><strong>${esc(p.name)}</strong><small>${esc(p.tenant||'尚無租客')} · ${esc(p.address||'未填地址')}</small></div><div class="amount">${money(p.rent)}<small style="display:block;color:#75827c;text-align:right;font-size:11px">/ 月</small></div>${full?`<button class="icon-button" data-delete-property="${esc(p.id)}" aria-label="刪除房源">⋯</button>`:''}</div>`}
-    function billRow(b,clickable=false){const property=data.properties.find(p=>p.id===b.propertyId);return `<div class="bill-row" ${clickable&&!b.paid?`data-toggle-bill="${esc(b.id)}" role="button" tabindex="0"`:''}><div class="row-main"><strong>${esc(property?.name||b.propertyName||'已移除房源')}</strong><small>${esc(b.month)} · ${esc(b.tenant||property?.tenant||'')}</small></div><div class="amount">${money(b.amount)}</div><span class="badge ${b.paid?'':'pending'}">${b.paid?'已收':'待收'}</span>${clickable?`<button class="icon-button" data-delete-bill="${esc(b.id)}" aria-label="刪除帳單">×</button>`:''}</div>`}
-    function showToast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
-    function navigate(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.nav===id));window.scrollTo({top:0,behavior:'smooth'})}
-    document.addEventListener('click',e=>{const nav=e.target.closest('[data-nav]');if(nav)navigate(nav.dataset.nav);const add=e.target.closest('[data-add]');if(add)openForm(add.dataset.add);const delP=e.target.closest('[data-delete-property]');if(delP&&confirm('確定刪除此房源？相關帳單仍會保留。')){data.properties=data.properties.filter(p=>p.id!==delP.dataset.deleteProperty);persist()}const delB=e.target.closest('[data-delete-bill]');if(delB&&confirm('確定刪除此帳單？')){data.bills=data.bills.filter(b=>b.id!==delB.dataset.deleteBill);persist()}const toggle=e.target.closest('[data-toggle-bill]');if(toggle&&!e.target.closest('[data-delete-bill]')){const bill=data.bills.find(b=>b.id===toggle.dataset.toggleBill);if(bill){bill.paid=true;bill.paidAt=new Date().toISOString();persist();showToast('已更新為收款完成')}}});
-    document.querySelectorAll('[data-nav]').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();navigate(x.dataset.nav)}}));document.querySelector('#cancel-modal').onclick=()=>document.querySelector('#modal').close();
-    function openForm(kind){const dialog=document.querySelector('#modal'),fields=document.querySelector('#fields');document.querySelector('#modal-title').textContent=kind==='property'?'新增房源':'新增租金帳單';if(kind==='property'){fields.innerHTML='<div class="field"><label for="name">房源名稱 *</label><input id="name" name="name" required placeholder="例：松江路公寓"></div><div class="field"><label for="address">地址</label><input id="address" name="address" placeholder="台北市..."></div><div class="field"><label for="tenant">租客</label><input id="tenant" name="tenant" placeholder="租客姓名"></div><div class="field"><label for="rent">月租金 *</label><input id="rent" name="rent" type="number" min="0" required placeholder="25000"></div>'}else{if(!data.properties.length){showToast('請先新增房源');navigate('properties');return}fields.innerHTML=`<div class="field"><label for="propertyId">房源 *</label><select id="propertyId" name="propertyId" required>${data.properties.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label for="month">月份 *</label><input id="month" name="month" type="month" value="${monthNow()}" required></div><div class="field"><label for="amount">帳單金額 *</label><input id="amount" name="amount" type="number" min="0" required value="${Number(data.properties[0].rent)||''}"></div>`}dialog.showModal()}
-    document.querySelector('#entry-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(f.get('name'))data.properties.push({id:crypto.randomUUID(),name:f.get('name').trim(),address:f.get('address').trim(),tenant:f.get('tenant').trim(),rent:Number(f.get('rent'))});else{const p=data.properties.find(x=>x.id===f.get('propertyId'));data.bills.push({id:crypto.randomUUID(),propertyId:p.id,propertyName:p.name,tenant:p.tenant,month:f.get('month'),amount:Number(f.get('amount')),paid:false})}document.querySelector('#modal').close();e.currentTarget.reset();persist();showToast('已儲存')});
-    document.querySelector('#new-month').onclick=()=>{const month=monthNow(),existing=new Set(data.bills.filter(b=>b.month===month).map(b=>b.propertyId)),fresh=data.properties.filter(p=>!existing.has(p.id));if(!fresh.length){showToast(data.properties.length?'本月帳單已建立':'請先新增房源');return}fresh.forEach(p=>data.bills.push({id:crypto.randomUUID(),propertyId:p.id,propertyName:p.name,tenant:p.tenant,month,amount:Number(p.rent),paid:false}));persist();showToast(`已建立 ${fresh.length} 筆本月帳單`)};
-    document.querySelector('#export-data').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`rent-manager-backup-${monthNow()}.json`;a.click();URL.revokeObjectURL(a.href);showToast('備份已匯出')};
-    document.querySelector('#import-data').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.properties)||!Array.isArray(parsed.bills))throw new Error('備份格式不正確');if(!confirm('匯入會取代目前所有資料，確定繼續？'))return;data={properties:parsed.properties,bills:parsed.bills};persist();showToast('備份已匯入')}catch(error){console.error('匯入失敗',error);showToast('匯入失敗：請檢查備份檔')}finally{e.target.value=''}};
-    document.querySelector('#clear-data').onclick=()=>{if(confirm('確定清除所有房源與帳單資料？此操作無法復原，請先匯出備份。')){data=structuredClone(defaults);persist();showToast('本機資料已清除')}};
-    document.querySelector('#today').textContent=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker 註冊失敗',error)));
+    const STORAGE_KEY = 'rent_manager_pwa_data_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { units: [], invoices: [] };
+    let currentFilter = 'all';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function getCurrentMonth() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.round(Number(n || 0)).toLocaleString('zh-TW');
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'properties', 'invoices'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        nav.classList.toggle('text-blue-600', t === tab);
+        nav.classList.toggle('text-gray-400', t !== tab);
+      });
+      const titles = { dashboard: '收租總覽', properties: '房源管理', invoices: '收租帳單' };
+      document.getElementById('page-title').textContent = titles[tab];
+      document.getElementById('header-action-btn').classList.toggle('hidden', tab !== 'properties');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function saveUnit() {
+      const name = document.getElementById('input-unit-name').value.trim();
+      const rent = Number(document.getElementById('input-rent').value);
+      if (!name || !rent) return alert('請輸入房號與月租金額');
+
+      state.units.push({
+        id: Date.now().toString(),
+        name,
+        tenantName: document.getElementById('input-tenant-name').value.trim(),
+        tenantPhone: document.getElementById('input-tenant-phone').value.trim(),
+        monthlyRent: rent,
+        ratePerKWh: Number(document.getElementById('input-rate').value || 0),
+        lastMeter: Number(document.getElementById('input-meter').value || 0),
+        isOccupied: true
+      });
+
+      ['input-unit-name', 'input-tenant-name', 'input-tenant-phone', 'input-rent'].forEach(id => document.getElementById(id).value = '');
+      closeModal('unit-modal');
+      saveState();
+    }
+
+    function toggleUnitOccupied(id) {
+      const u = state.units.find(x => x.id === id);
+      if (u) { u.isOccupied = !u.isOccupied; saveState(); }
+    }
+
+    function deleteUnit(id) {
+      if (!confirm('確定刪除此房間？')) return;
+      state.units = state.units.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function generateMonthlyInvoices() {
+      const month = getCurrentMonth();
+      let created = 0;
+      state.units.filter(u => u.isOccupied).forEach(u => {
+        const exists = state.invoices.some(inv => inv.unitId === u.id && inv.month === month);
+        if (!exists) {
+          state.invoices.unshift({
+            id: `${Date.now()}-${u.id}`,
+            unitId: u.id,
+            unitName: u.name,
+            tenantName: u.tenantName,
+            month,
+            baseRent: u.monthlyRent,
+            prevReading: u.lastMeter,
+            currReading: u.lastMeter,
+            ratePerKWh: u.ratePerKWh,
+            utilityAmount: 0,
+            totalAmount: u.monthlyRent,
+            paidAmount: 0,
+            isPaid: false
+          });
+          created++;
+        }
+      });
+      saveState();
+      alert(created > 0 ? `已產生 ${created} 筆 ${month} 帳單` : '本月已出租房間皆已產生帳單');
+    }
+
+    function openEditInvoice(id) {
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+      document.getElementById('edit-invoice-id').value = inv.id;
+      document.getElementById('invoice-modal-title').textContent = `${inv.unitName}（${inv.month}）`;
+      document.getElementById('invoice-meter-hint').textContent = `底租 ${fmtMoney(inv.baseRent)} ｜ 上期度數：${inv.prevReading} 度 ｜ 電費單價：${inv.ratePerKWh} 元/度`;
+      document.getElementById('edit-curr-reading').value = inv.currReading;
+      document.getElementById('edit-paid-amount').value = inv.paidAmount;
+      document.getElementById('edit-is-paid').checked = inv.isPaid;
+      openModal('invoice-modal');
+    }
+
+    function saveInvoiceEdit() {
+      const id = document.getElementById('edit-invoice-id').value;
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+
+      const curr = Math.max(inv.prevReading, Number(document.getElementById('edit-curr-reading').value || inv.prevReading));
+      const used = Math.max(0, curr - inv.prevReading);
+      inv.currReading = curr;
+      inv.utilityAmount = Math.round(used * inv.ratePerKWh);
+      inv.totalAmount = inv.baseRent + inv.utilityAmount;
+
+      const unit = state.units.find(u => u.id === inv.unitId);
+      if (unit) unit.lastMeter = curr;
+
+      const isPaid = document.getElementById('edit-is-paid').checked;
+      let paid = Number(document.getElementById('edit-paid-amount').value || 0);
+      if (isPaid && paid < inv.totalAmount) paid = inv.totalAmount;
+
+      inv.isPaid = isPaid;
+      inv.paidAmount = paid;
+      closeModal('invoice-modal');
+      saveState();
+    }
+
+    function copyReminder(id) {
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+      const used = Math.max(0, inv.currReading - inv.prevReading);
+      const text = `【${inv.month} 房租明細通知】\n房號：${inv.unitName}\n租金：${fmtMoney(inv.baseRent)}\n電費：${fmtMoney(inv.utilityAmount)}（${inv.prevReading} → ${inv.currReading}，共 ${used} 度）\n應繳總額：${fmtMoney(inv.totalAmount)}\n匯款後再請告知一聲，謝謝！`;
+      navigator.clipboard?.writeText(text);
+      alert('已複製繳費明細，可直接貼到 LINE 傳給租客！');
+    }
+
+    function setInvoiceFilter(f) {
+      currentFilter = f;
+      ['all', 'unpaid', 'paid'].forEach(k => {
+        const el = document.getElementById(`filter-${k}`);
+        el.className = k === f ? 'flex-1 py-1.5 rounded-lg bg-white shadow-sm' : 'flex-1 py-1.5 rounded-lg text-gray-600';
+      });
+      renderInvoices();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rent-backup-${getCurrentMonth()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.units && parsed.invoices) {
+            state = parsed;
+            saveState();
+            alert('備份還原成功！');
+          }
+        } catch { alert('備份檔案格式不正確'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      const month = getCurrentMonth();
+      document.getElementById('current-month-badge').textContent = month;
+      const mInvs = state.invoices.filter(i => i.month === month);
+      const exp = mInvs.reduce((s, i) => s + i.totalAmount, 0);
+      const col = mInvs.reduce((s, i) => s + i.paidAmount, 0);
+      const rem = Math.max(0, exp - col);
+      const pct = exp > 0 ? Math.min(100, Math.round((col / exp) * 100)) : 0;
+
+      document.getElementById('stat-expected').textContent = fmtMoney(exp);
+      document.getElementById('stat-collected').textContent = fmtMoney(col);
+      document.getElementById('stat-remaining').textContent = fmtMoney(rem);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('stat-total-units').textContent = `${state.units.length} 間`;
+      document.getElementById('stat-occupied-units').textContent = `${state.units.filter(u => u.isOccupied).length} 間`;
+      document.getElementById('stat-unpaid-count').textContent = `${mInvs.filter(i => !i.isPaid).length} 筆`;
+
+      const unitsEl = document.getElementById('units-list');
+      unitsEl.innerHTML = state.units.length === 0
+        ? `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm">尚無房間資料，點右上角「＋新增房間」開始</div>`
+        : state.units.map(u => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="font-bold text-base">${u.name}</div>
+              <button onclick="toggleUnitOccupied('${u.id}')" class="text-xs px-2.5 py-1 rounded-full font-medium ${u.isOccupied ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500'}">
+                ${u.isOccupied ? '已出租' : '空屋'}
+              </button>
+            </div>
+            <div class="text-sm text-gray-500">租客：${u.tenantName || '未填寫'} ${u.tenantPhone ? `(${u.tenantPhone})` : ''}</div>
+            <div class="flex justify-between items-center pt-1 text-xs text-gray-500">
+              <span>月租 ${fmtMoney(u.monthlyRent)} ・ 電費 ${u.ratePerKWh} 元/度 ・ 上次 ${u.lastMeter} 度</span>
+              <button onclick="deleteUnit('${u.id}')" class="text-red-500">刪除</button>
+            </div>
+          </div>
+        `).join('');
+
+      renderInvoices();
+    }
+
+    function renderInvoices() {
+      const list = state.invoices.filter(inv => {
+        if (currentFilter === 'unpaid') return !inv.isPaid;
+        if (currentFilter === 'paid') return inv.isPaid;
+        return true;
+      });
+      const el = document.getElementById('invoices-list');
+      el.innerHTML = list.length === 0
+        ? `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm">目前沒有符合的帳單</div>`
+        : list.map(inv => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="font-bold">${inv.unitName} ・ ${inv.month}</div>
+                <div class="text-xs text-gray-500 mt-0.5">租客：${inv.tenantName || '未填寫'}</div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${inv.isPaid ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}">
+                ${inv.isPaid ? '已繳清' : '未繳清'}
+              </span>
+            </div>
+            <div class="text-xs text-gray-500 bg-gray-50 rounded-xl p-2.5">
+              底租 ${fmtMoney(inv.baseRent)} + 電費 ${fmtMoney(inv.utilityAmount)}（${inv.prevReading}→${inv.currReading}度）= <strong class="text-gray-900">應收 ${fmtMoney(inv.totalAmount)}</strong>（已收 ${fmtMoney(inv.paidAmount)}）
+            </div>
+            <div class="flex gap-2 pt-0.5">
+              <button onclick="copyReminder('${inv.id}')" class="flex-1 bg-gray-100 active:bg-gray-200 text-gray-800 text-xs font-semibold py-2 rounded-xl">複製催繳明細</button>
+              <button onclick="openEditInvoice('${inv.id}')" class="flex-1 bg-blue-600 active:bg-blue-700 text-white text-xs font-semibold py-2 rounded-xl">抄表／收款</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    renderAll();
   </script>
 </body>
 </html>
